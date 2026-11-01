@@ -20,6 +20,26 @@
     ]
   },
   {
+    "id": 14,
+    "name": "Floral Offers Dress (نسخة)",
+    "cat": "Offers",
+    "price": 150,
+    "old": 230,
+    "images": [
+      "https://strongandsavage.com/cdn/shop/files/B902267C-ADF8-4B22-8D1C-976B9CDCB5D7.jpg?v=1692811369&width=1200"
+    ],
+    "badge": "Offers",
+    "desc": "A charming floral dress for little girls. Soft cotton blend, easy to wash.",
+    "sizes": [
+      "2Y",
+      "4Y",
+      "6Y",
+      "8Y",
+      "10Y",
+      "12Y"
+    ]
+  },
+  {
     "id": 2,
     "name": "Denim Offers Set",
     "cat": "Offers",
