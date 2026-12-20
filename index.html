@@ -504,7 +504,7 @@ nav {
   <button onclick="event.stopPropagation();closeFullscreen()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.2);border:none;color:white;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer;">✕</button>
 </div>
 <div style="background:var(--burgundy);color:rgba(237,227,213,0.45);text-align:center;font-size:10px;letter-spacing:1.5px;padding:14px;font-family:sans-serif;text-transform:uppercase;margin-top:40px;">
-  © 2026 BRONZ Women's Fashion — All Rights Reserved <span style="color:var(--gold);">🔒 Secure & Protected</span>
+  © 2026 BRONZ Women's Fashion — All Rights Reserved <span style="color:var(--gold);">🔒 Orders via WhatsApp</span>
 </div>
 
 <script>
@@ -517,6 +517,13 @@ const DELIVERY = {
 let PRODUCTS = [];
 
 let cart=[], currentProduct=null, currentQty=1, selectedSize=null, currentTab='all';
+
+// Escapes text before it is inserted as HTML, so a product name/description
+// (or anything typed into a future admin/edit panel) can never inject a
+// <script> tag or break the page layout.
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 function showTab(tab,btn){
   currentTab=tab;
@@ -539,11 +546,11 @@ function renderGrid(){
   grid.innerHTML=items.map((p,index)=>`
     <div class="product-card" style="animation-delay:${index*80}ms" onclick="openModal(${p.id})">
       <div class="product-img">
-        <img src="${p.images[0]}" alt="${p.name}">
-        <span class="product-badge">${p.badge}</span>
+        <img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}">
+        <span class="product-badge">${escapeHtml(p.badge)}</span>
       </div>
       <div class="product-info">
-        <p class="product-name">${p.name}</p>
+        <p class="product-name">${escapeHtml(p.name)}</p>
         <p>
           ${p.old?`<span class="product-price-old">${p.old} MAD</span>`:''}
           <span class="product-price">${p.price} MAD</span>
@@ -557,7 +564,7 @@ function openModal(id){
   currentQty=1; selectedSize=null;
 document.getElementById('modalImg').innerHTML=`
   <div id="sliderImgs" style="display:flex;width:100%;height:100%;transition:transform 0.3s;">
-${currentProduct.images.map(img=>`<img src="${img}" style="min-width:100%;height:240px;object-fit:cover;flex-shrink:0;cursor:zoom-in;" onclick="openFullscreen('${img}')">`).join('')}  </div>
+${currentProduct.images.map(img=>`<img src="${escapeHtml(img)}" style="min-width:100%;height:240px;object-fit:cover;flex-shrink:0;cursor:zoom-in;" onclick="openFullscreen('${escapeHtml(img)}')">`).join('')}  </div>
   <button onclick="slideImg(-1)" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;">‹</button>
   <button onclick="slideImg(1)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;">›</button>
 `;
@@ -570,7 +577,7 @@ document.getElementById('modalPrice').innerHTML=
   document.getElementById('qtyVal').textContent=1;
   document.getElementById('modalSizeError').style.display='none';
   document.getElementById('modalSizes').innerHTML=currentProduct.sizes.map(s=>
-    `<button class="size-btn" onclick="selectSize(this,'${s}')">${s}</button>`).join('');
+    `<button class="size-btn" onclick="selectSize(this,'${escapeHtml(s)}')">${escapeHtml(s)}</button>`).join('');
   document.getElementById('productModal').classList.add('open');
 }
 let currentSlide=0;
@@ -611,10 +618,10 @@ function renderCart(){
   if(!cart.length){el.innerHTML='<p class="empty-cart">Your cart is empty.<br>Explore our collections!</p>';footer.innerHTML='';return;}
   el.innerHTML=cart.map((item,i)=>`
     <div class="cart-item">
-      <div class="cart-item-img"><img src="${item.images[0]}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"></div>
+      <div class="cart-item-img"><img src="${escapeHtml(item.images[0])}" alt="${escapeHtml(item.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;"></div>
       <div class="cart-item-info">
-        <p class="cart-item-name">${item.name}</p>
-        <p class="cart-item-meta">Size: ${item.size} · Qty: ${item.qty}</p>
+        <p class="cart-item-name">${escapeHtml(item.name)}</p>
+        <p class="cart-item-meta">Size: ${escapeHtml(item.size)} · Qty: ${item.qty}</p>
         <p class="cart-item-price">${item.price*item.qty} MAD</p>
       </div>
       <button onclick="removeFromCart(${i})" style="background:none;border:none;cursor:pointer;color:var(--text-light);font-size:18px;">✕</button>
@@ -644,8 +651,8 @@ function updateOrderSummary(){
   const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
   const total=city?sub+(DELIVERY[city]||50):sub;
   document.getElementById('orderSummary').innerHTML=`
-    ${cart.map(i=>`<div class="order-line"><span>${i.name} (${i.size}) ×${i.qty}</span><span>${i.price*i.qty} MAD</span></div>`).join('')}
-    <div class="order-line"><span>Delivery — ${city||'No city selected'}</span><span>${typeof del==='number'?del+' MAD':del}</span></div>
+    ${cart.map(i=>`<div class="order-line"><span>${escapeHtml(i.name)} (${escapeHtml(i.size)}) ×${i.qty}</span><span>${i.price*i.qty} MAD</span></div>`).join('')}
+    <div class="order-line"><span>Delivery — ${escapeHtml(city||'No city selected')}</span><span>${typeof del==='number'?del+' MAD':del}</span></div>
     <div class="order-line total"><span>Total</span><span>${city?total+' MAD':sub+' MAD + delivery'}</span></div>`;
 }
 
@@ -655,16 +662,29 @@ function validateField(id,errId){
   return !!v;
 }
 
+function isValidMoroccanPhone(v){
+  const digits=v.replace(/[\s.\-]/g,'');
+  return /^(?:\+212|0)[5-7]\d{8}$/.test(digits);
+}
 function sendOrder(){
   let ok=true;
   ok=validateField('cName','errName')&&ok;
-  ok=validateField('cPhone','errPhone')&&ok;
+  const phoneEl=document.getElementById('cPhone'), phoneErr=document.getElementById('errPhone');
+  const phoneVal=phoneEl.value.trim();
+  if(!phoneVal){phoneErr.textContent='Required';phoneErr.style.display='block';ok=false;}
+  else if(!isValidMoroccanPhone(phoneVal)){phoneErr.textContent='Enter a valid phone number (e.g. 06XXXXXXXX)';phoneErr.style.display='block';ok=false;}
+  else{phoneErr.style.display='none';}
   const city=document.getElementById('cCity').value;
   document.getElementById('errCity').style.display=city?'none':'block';
   if(!city)ok=false;
   ok=validateField('cAddress','errAddress')&&ok;
   ok=validateField('cTime','errTime')&&ok;
   if(!ok)return;
+
+  const sendBtn=document.querySelector('.send-btn');
+  if(sendBtn.disabled)return;
+  sendBtn.disabled=true;
+  setTimeout(()=>{sendBtn.disabled=false;},4000);
 
   const name=document.getElementById('cName').value.trim();
   const phone=document.getElementById('cPhone').value.trim();
